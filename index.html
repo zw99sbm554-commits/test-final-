@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trabalho de Artes - História do Rock</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    background: #000;
+}
+
+section {
+    height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 40px;
+    overflow: hidden;
+    background: #000000;
+    color: #ffffff;
+}
+
+/* Caixa de texto com opacidade baixa */
+.conteudo {
+    max-width: 800px;
+    background: rgba(0, 0, 0, 0.35); /* bem transparente */
+    padding: 40px;
+    border-radius: 15px;
+    position: relative;
+    z-index: 2;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 0 30px rgba(0,0,0,0.9);
+}
+
+.conteudo h1, .conteudo p {
+    text-shadow: 0 0 12px rgba(0,0,0,0.9);
+}
+
+/* Estrela girando com troca de cor */
+@keyframes girarEstrela {
+    0%   { transform: rotate(0deg); color: #ffffff; }
+    25%  { color: #ffffff; }
+    26%  { color: #000000; }
+    50%  { transform: rotate(180deg); color: #000000; }
+    75%  { color: #ffffff; }
+    100% { transform: rotate(360deg); color: #ffffff; }
+}
+
+.estrela-fundo {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    z-index: 1;
+    pointer-events: none;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><polygon points="12,22 15,15 22,15 17,10 19,3 12,7 5,3 7,10 2,15 9,15"/></svg>') no-repeat center;
+    background-size: contain;
+    animation: girarEstrela 9s linear infinite;
+    opacity: 0.22;
+}
+
+/* Flying V Guitarra */
+.guitarra-esq, .guitarra-dir {
+    position: absolute;
+    width: 240px;
+    height: 190px;
+    opacity: 0.25;
+    z-index: 1;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" fill="%23ffffff" stroke="%23000" stroke-width="10"><polygon points="25,110 65,25 105,70 145,25 185,110 105,125" /><rect x="98" y="15" width="14" height="105" rx="4"/><circle cx="72" cy="75" r="9"/><circle cx="105" cy="75" r="9"/><circle cx="138" cy="75" r="9"/><path d="M25 110 L185 110" stroke="%23000" stroke-width="14"/></svg>') no-repeat center;
+    background-size: contain;
+    transition: all 0.4s ease;
+}
+
+.guitarra-esq { 
+    left: 30px; 
+    transform: rotate(-38deg); 
+    top: 25%;
+}
+
+.guitarra-dir { 
+    right: 30px; 
+    transform: rotate(38deg); 
+    top: 25%;
+}
+
+section:hover .guitarra-esq,
+section:hover .guitarra-dir {
+    opacity: 0.6;
+    transform: scale(1.18);
+}
+
+h1 {
+    margin-bottom: 20px;
+    font-size: 2.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #e63946;
+}
+
+p {
+    font-size: 1.35rem;
+    line-height: 1.8;
+}
+
+/* Botão de música */
+.audio-control {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 100;
+    background: #e63946;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(230, 57, 70, 0.5);
+}
+</style>
+</head>
+<body>
+
+<div id="youtube-container" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden;">
+    <div id="youtube-player"></div>
+</div>
+
+<button class="audio-control" id="play-btn" onclick="toggleMusic()">
+    <span>🎵</span> LIGAR MÚSICA
+</button>
+
+<!-- Seções -->
+<section class="s1"><div class="estrela-fundo"></div><div class="guitarra-esq"></div><div class="conteudo"> ... (mantenha suas seções aqui) ... </div><div class="guitarra-dir"></div></section>
+
+<!-- Repita as outras seções normalmente (s2 até s6) -->
+
+<section class="s6">
+    <div class="estrela-fundo"></div>
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="conteudo">
+        <h1>6. Final do Trabalho</h1>
+        <div class="click-counter">Cliques para concluir: <span id="clicks-left">10</span></div>
+        <button class="click-btn" id="clicker-button" onclick="doClick()">CLIQUE AQUI</button>
+        <div class="final-text" id="work-text">THAT WAS THE WORK</div>
+    </div>
+    <div class="guitarra-dir"></div>
+</section>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// ====================== MÚSICA ======================
+let player;
+const videoId = "hlEqigrgCWw";   // "I Quit Sigilkore"
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('youtube-player', {
+        height: '1',
+        width: '1',
+        videoId: videoId,
+        playerVars: {
+            'autoplay': 1,
+            'controls': 0,
+            'loop': 1,
+            'playlist': videoId,
+            'rel': 0,
+            'modestbranding': 1
+        },
+        events: {
+            'onReady': onPlayerReady
+        }
+    });
+}
+
+function onPlayerReady(event) {
+    event.target.setVolume(35);
+    event.target.playVideo();
+}
+
+function toggleMusic() {
+    if (!player) return;
+    const btn = document.getElementById('play-btn');
+    
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+        btn.innerHTML = `<span>🎵</span> LIGAR MÚSICA`;
+    } else {
+        player.playVideo();
+        btn.innerHTML = `<span>⏸️</span> PAUSAR MÚSICA`;
+    }
+}
+
+// (Mantenha aqui o script dos fogos e clicker que você já tinha)
+</script>
+
+</body>
+</html>
